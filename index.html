@@ -220,8 +220,8 @@ const deb=n=>!!s.world&&s.world.includes(n);
 const perk=k=>s.perk[k];
 const sh=k=>deb(k in SHADERS?4:5)?undefined:s.shader[k];
 const INF=D('1.7e308');
-const hasStone=k=>(k==='power'&&s.best>=5)||(k==='time'&&!!s.tw.f)||(k==='space'&&!!s.spaceStone);
-const infLocked=k=>!(k==='btn'&&hasStone('power')||k==='gym'&&hasStone('space'));
+const hasStone=k=>(k==='power'&&s.best>=5)||(k==='time'&&!!s.tw.f)||(k==='reality'&&!!s.spaceStone);
+const infLocked=k=>!(k==='btn'&&hasStone('power')||k==='acc'&&hasStone('reality'));
 const startingLevels=()=>Object.fromEntries(Object.keys(UPS).map(k=>[k,s.inf&&infLocked(k)?INF:D(0)]));
 const infBonus=()=>s.iw&&s.iw.a?D('1e75'):D(1);
 const blocked=k=>(s.inf&&infLocked(k))||deb({btn:1,gym:2,acc:3}[k]);
@@ -596,13 +596,13 @@ function render(){
  if(wtab==='time'&&!tOpen)wtab='minus';
  const iOpen=!!s.tw.d||s.inf;
  if(s.inf&&s.power.gte('1e1100')&&!s.iw.c){s.iw.c=true;$('infmsg').textContent+=tr('\n🏆 1e1100 달성! 보상 획득: 모래 월드 해금',"\n🏆 Reached 1e1100! Reward: Sand World unlocked");toast(tr('인피니티 월드 보상: 모래 월드 해금',"Infinity World reward: Sand World unlocked"))}
- if(s.sand&&!hasStone('space')&&s.power.gte('1e2430')){
+ if(s.sand&&!hasStone('reality')&&s.power.gte('1e2430')){
   s.spaceStone=true;
-  $('sandmsg').textContent=tr('스페이스 스톤 획득! 인피니티 월드에서 운동을 강화할 수 있어요.','Space Stone earned! You can now upgrade Training in Infinity World.');
-  toast(tr('모래 월드 보상: 스페이스 스톤','Sand World reward: Space Stone'));
+  $('sandmsg').textContent=tr('리얼리티 스톤 획득! 인피니티 월드에서 가속을 강화할 수 있어요.','Reality Stone earned! You can now upgrade Acceleration in Infinity World.');
+  toast(tr('모래 월드 보상: 리얼리티 스톤','Sand World reward: Reality Stone'));
   save();
  }
- $('sand-milestone').textContent=(hasStone('space')?'✅ ':'🔒 ')+tr('힘 1e2430: 스페이스 스톤 획득','1e2430 power: Earn the Space Stone');
+ $('sand-milestone').textContent=(hasStone('reality')?'✅ ':'🔒 ')+tr('힘 1e2430: 리얼리티 스톤 획득','1e2430 power: Earn the Reality Stone');
  const sOpen=!!s.iw.c||!!s.sand;
  if(wtab==='sand'&&!sOpen)wtab='minus';
  $('wtab-sand').hidden=!sOpen;$('wtab-sand').setAttribute('aria-pressed',wtab==='sand');$('sand-pane').hidden=wtab!=='sand';
@@ -616,7 +616,7 @@ function render(){
  if(s.inf&&s.power.gte('1e666')&&!s.iw.a){s.iw.a=true;$('infmsg').textContent=tr('🏆 1e666 달성! 보상 획득: 힘 생산량 ×1e75',"🏆 Reached 1e666! Reward: ×1e75 power production");toast(tr('인피니티 월드 보상: 힘 생산량 ×1e75',"Infinity World reward: ×1e75 power production"))}
  if(s.inf&&s.power.gte('1e1046')&&!s.iw.b){s.iw.b=true;$('infmsg').textContent+=tr('\n🏆 1e1046 달성! 보상 획득: 샤드 생산량 ×1e30',"\n🏆 Reached 1e1046! Reward: ×1e30 shard gain");toast(tr('인피니티 월드 보상: 샤드 생산량 ×1e30',"Infinity World reward: ×1e30 shard gain"))}
  $('stones').textContent=(lang==='en'?`${hasStone('power')?'✅':'🔒'} Power Stone: unlocks Click Upgrades (clear Minus World with 5 debuffs)`:`${hasStone('power')?'✅':'🔒'} 파워 스톤: 버튼 강화 업그레이드 고정 해제 (마이너스 월드 5개 성공)`)+(lang==='en'?`\n${hasStone('time')?'✅':'🔒'} Time Stone: unlocks the Hourglass value (1e2420 in Time World)`:`\n${hasStone('time')?'✅':'🔒'} 타임 스톤: 모래시계 샤드값 고정 해제 (타임 월드 1e2420)`);
- $('stones').textContent+='\n'+(hasStone('space')?'✅ ':'🔒 ')+tr('스페이스 스톤: 운동 업그레이드 고정 해제 (모래 월드 1e2430)','Space Stone: unlocks Training upgrades (1e2430 in Sand World)');
+ $('stones').textContent+='\n'+(hasStone('reality')?'✅ ':'🔒 ')+tr('리얼리티 스톤: 가속 업그레이드 고정 해제 (모래 월드 1e2430)','Reality Stone: unlocks Acceleration upgrades (1e2430 in Sand World)');
  $('imil').textContent=[
   [s.iw.a,tr('힘 1e666: 힘 생산량 ×1e75','1e666 power: ×1e75 power production')],
   [s.iw.b,tr('힘 1e1046: 샤드 생산량 ×1e30','1e1046 power: ×1e30 shard gain')],
