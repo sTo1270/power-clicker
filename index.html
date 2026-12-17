@@ -70,7 +70,7 @@ h2{font-size:16px;margin:28px 0 4px}
 <button type="button" data-language="ko" lang="ko">한국어</button><button type="button" data-language="en" lang="en">English</button>
 </div>
 </section>
-<nav id="tabs"><button data-tab="main"><span data-en="Home">메인</span></button><button data-tab="auto"><span data-en="Automation">자동화</span></button><button data-tab="reb"><span data-en="Rebirth">환생</span></button><button data-tab="shd"><span data-en="Sharders">샤더</span></button><button data-tab="world"><span data-en="Worlds">월드</span></button><button data-tab="ach"><span data-en="Achievements">업적</span></button><button data-tab="set"><span data-en="Settings">설정</span></button></nav>
+<nav id="tabs"><button data-tab="main"><span data-en="Main">메인 탭</span></button><button data-tab="auto"><span data-en="Automation">자동화 탭</span></button><button data-tab="reb"><span data-en="Rebirth">환생 탭</span></button><button data-tab="shd"><span data-en="Sharders">샤더 탭</span></button><button data-tab="world"><span data-en="Worlds">월드 탭</span></button><button data-tab="ach"><span data-en="Achievements">업적 탭</span></button><button data-tab="set"><span data-en="Settings">설정 탭</span></button></nav>
 <p><span data-en="Power">가진 힘</span></p>
 <div id="power">0</div>
 <p id="stat"></p>
@@ -100,12 +100,10 @@ h2{font-size:16px;margin:28px 0 4px}
 <button class="up" id="pull"><b><span data-en="Craft sharder">샤더 획득</span></b><b id="pullcost"></b></button>
 <p id="pulled" role="status"></p>
 <h2 id="shcount"></h2>
-<div id="shlist"></div>
 <h2 id="spcount"></h2>
 <p id="sacdesc"><span data-en="Consume all 4 basic sharders to craft a special sharder.">기본 샤더 4종을 모두 소모해 특수 샤더 하나를 얻어요</span></p>
 <button class="up" id="sac"><b><span data-en="Sacrifice basic sharders">기본 샤더 희생</span></b><b id="saccost"></b></button>
 <p id="sacmsg" role="status"></p>
-<div id="splist"></div>
 <button class="up" id="minion" hidden><b><span data-en="Shard Minion">샤드 미니언</span></b><b id="minionstate"></b></button>
 <h2><span data-en="Rare sharders">희귀 샤더</span></h2>
 <button class="up" disabled><b><span data-en="Sacrifice special sharders">특수 샤더 희생</span></b><b><span data-en="Coming soon">준비 중</span></b></button>
@@ -291,7 +289,6 @@ const trickle=()=>!perk('trickle')?D(1):s.shards.lte(TSOFT)?s.shards.max(1):s.sh
 // 샤더: s.shader[k]에는 획득할 때 쓴 샤드 수(x)를 저장
 const SHADERS={last:tr('최후의 환생',"Last Rebirth"),glass:tr('모래시계',"Hourglass"),bench:tr('벤치 프레스',"Bench Press"),boost:tr('샤더 인핸서',"Sharder Enhancer")};
 const SPECIAL={shiny:tr('샤이니 샤드',"Shiny Shard"),fast:tr('패스트 샤드',"Fast Shard"),punch:tr('펀치머신',"Punch Machine"),friday:tr('블랙 프라이데이',"Black Friday")};
-const NAMES={...SHADERS,...SPECIAL};
 const SHREQ=D('1e165');
 const owned=()=>Object.keys(s.shader).length;
 const basicOwned=()=>Object.keys(SHADERS).filter(k=>s.shader[k]).length;
@@ -305,20 +302,10 @@ const shiny=()=>sh('shiny')?xv('shiny').pow(1/8):D(1);
 const punch=()=>sh('punch')?xv('punch').pow(1/4):D(1);
 const friday=()=>sh('friday')?xv('friday').pow(1/6):D(1);
 const speed=()=>sh('fast')?Math.max(0,1-lg('fast')/1000):1;
-const shText={
- last:()=>(lang==='en'?`Gain ${lastPct().toFixed(2)}% of rebirth shards per second`:`초당 환생 샤드의 ${lastPct().toFixed(2)}%를 획득`),
- glass:()=>(lang==='en'?`Shard gain ×${fmt(glass())} based on play time`:`플레이 시간에 비례해 샤드 획득 ×${fmt(glass())}`),
- bench:()=>(lang==='en'?`Power production ×${fmt(bench())} based on sharders owned`:`보유 샤더 수에 따라 힘 생산량 ×${fmt(bench())}`),
- boost:()=>tr('다른 샤더의 효과를 증가',"Boosts other sharders."),
- shiny:()=>(lang==='en'?`Shard gain ×${fmt(shiny())}`:`샤드 획득 ×${fmt(shiny())}`),
- fast:()=>(lang==='en'?`Sharder crafting time reduced by ${fmt((1-speed())*100)}%`:`샤더 생산 시간 ${fmt((1-speed())*100)}% 감소`),
- punch:()=>(lang==='en'?`Power production ×${fmt(punch())}`:`힘 생산량 ×${fmt(punch())}`),
- friday:()=>(lang==='en'?`Basic upgrade levels ×${fmt(friday())} (prices unchanged)`:`기본 업그레이드 레벨 ×${fmt(friday())} (가격은 그대로)`)
-};
 // 샤더 생산: 카테고리별로 따로 진행
-const CATS={basic:{pool:SHADERS,sec:10,msg:'pulled'},special:{pool:SPECIAL,sec:30,msg:'sacmsg'}};
+const CATS={basic:{pool:SHADERS,sec:10,msg:'pulled'},special:{pool:SPECIAL,sec:60,msg:'sacmsg'}};
 // 완성 시각은 시작 시각 + 지금 적용되는 생산 시간으로 매번 계산 (속도 변화, 재접속, 월드 출입에 맞춤)
-const startedAt=(m,c)=>m.at??(m.end-CATS[c].sec*1000);
+const startedAt=(m,c)=>m.at??(m.end-(c==='special'?30:10)*1000);
 const endOf=(m,c)=>startedAt(m,c)+CATS[c].sec*1000*speed();
 function queue(c,x,at){
  if(c==='basic'&&!perk('keep'))s.shards=D(0);
@@ -331,8 +318,9 @@ function complete(c){
  const old=s.shader[k],better=!old||m.x.gt(old);
  if(better)s.shader[k]=m.x;
  delete s.making[c];
- $(CATS[c].msg).textContent=(lang==='en'?`🎉 Crafted ${NAMES[k]}!`:`🎉 ${NAMES[k]} 획득!`)+(old?(better?tr(' (중복: 더 강하게 덮어씀)'," (duplicate: stronger version kept)"):tr(' (중복: 기존 것을 유지)'," (duplicate: existing version kept)")):tr(' (새로운 샤더)'," (new sharder)"));
- return {name:NAMES[k],better};
+ const category=c==='basic'?tr('기본 샤더','Basic sharder'):tr('특수 샤더','Special sharder');
+ $(CATS[c].msg).textContent=(lang==='en'?`🎉 ${category} crafted.`:`🎉 ${category} 획득!`)+(old?(better?tr(' (중복: 더 강한 샤드값으로 교체)'," (duplicate: stronger shard value kept)"):tr(' (중복: 기존 샤더 유지)'," (duplicate: existing sharder kept)")):'');
+ return {category:c,better};
 }
 function finish(){
  if(s.inf)return;
@@ -445,12 +433,6 @@ $('rebirth').onclick=()=>{
  s.stats.rebirths++;
  s.shards=s.shards.add(shardGain());s.power=startPower();s.lv=startingLevels();last=Date.now();render();save();
 };
-for(const k in NAMES){
- const d=document.createElement('div');
- d.className='up';d.id='sh-'+k;
- d.innerHTML='<span><b></b><small></small></span>';
- $(k in SHADERS?'shlist':'splist').appendChild(d);
-}
 let pulling=0,sacking=0;
 $('pull').onclick=()=>{
  if(s.making.basic||s.shards.lt(SHREQ))return;
@@ -522,9 +504,20 @@ $('sac').onclick=()=>{
  startSpecial();
 };
 function buy(k){const c=cost(k);if(blocked(k)||!has(c))return false;if(!perk('qol'))s.power=s.power.sub(c).max(0);s.lv[k]=s.lv[k].add(1);return true}
-// 기본은 0.1초마다 종류별 300레벨, 벌크는 가능한 만큼(싼 것부터)
+// 벌크 자동화 전에는 0.1초마다 전체 업그레이드를 최대 300레벨 구매한다.
 function autoBuy(){
- if(!perk('bulk')){for(let i=0;i<300;i++)for(const k in UPS)if(s.on[k])buy(k);return}
+ if(!perk('bulk')){
+  let bought=0;
+  for(let i=0;i<300&&bought<300;i++){
+   let boughtThisRound=false;
+   for(const k in UPS){
+    if(bought>=300)break;
+    if(s.on[k]&&buy(k)){bought++;boughtThisRound=true}
+   }
+   if(!boughtThisRound)break;
+  }
+  return;
+ }
  const ks=Object.keys(UPS).filter(k=>s.on[k]&&!blocked(k));
  if(!ks.length)return;
  // 가격이 t 이하인 레벨 수와 그 총가격
@@ -655,11 +648,6 @@ function render(){
  $('sac').disabled=!!s.making.special||basicOwned()<4;
  $('shcount').textContent=(lang==='en'?`Basic sharders · ${basicOwned()}/4 owned`:`기본 샤더 4종 · 보유 ${basicOwned()}`);
  $('spcount').textContent=(lang==='en'?`Special sharders · ${owned()-basicOwned()}/4 owned`:`특수 샤더 4종 · 보유 ${owned()-basicOwned()}`);
- for(const k in NAMES){
-  const d=$('sh-'+k),has1=!!s.shader[k];
-  d.querySelector('span b').textContent=has1?NAMES[k]:'???';
-  d.querySelector('small').textContent=has1?(lang==='en'?`${sh(k)?shText[k]():'Disabled by a debuff'} (shard value ${fmt(s.shader[k])})`:`${sh(k)?shText[k]():'디버프로 비활성'} (샤드값 ${fmt(s.shader[k])})`):'???';
- }
  document.querySelector('[data-tab="reb"]').hidden=!s.rebOpen;
  $('main-tab').hidden=tab!=='main';$('auto-tab').hidden=tab!=='auto';$('reb-tab').hidden=tab!=='reb';
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
@@ -735,7 +723,7 @@ function offlineCraft(from,to){
     continue;
    }
    const result=complete(c);
-   if(result.better||m===initial[c])completed.add(result.name);
+   if(result.better||m===initial[c])completed.add(result.category);
   }
   clock=next;
  }
@@ -765,7 +753,7 @@ function resume(){
     if(power.gt(0))gains.push((lang==='en'?`Power +${fmt(power)}`:`힘 +${fmt(power)}`));
     if(shards.gt(0))gains.push((lang==='en'?`Shards +${fmt(shards)}`:`샤드 +${fmt(shards)}`));
     if(spent.gt(0))gains.push((lang==='en'?`Shards spent crafting: ${fmt(spent)}`:`제작에 쓴 샤드 ${fmt(spent)}`));
-    if(completed.size)gains.push((lang==='en'?`Sharders crafted: ${[...completed].join(', ')}`:`샤더 제작 완료: ${[...completed].join(', ')}`));
+    if(completed.size)gains.push((lang==='en'?`Sharders crafted: ${[...completed].map(c=>c==='basic'?'Basic':'Special').join(', ')}`:`샤더 제작 완료: ${[...completed].map(c=>c==='basic'?'기본':'특수').join(', ')}`));
     $('offline').hidden=false;
     $('offline-result').textContent=(lang==='en'?`Offline for ${fmt(dt)}s · ${gains.join(' · ')}`:`오프라인 ${fmt(dt)}초 · ${gains.join(' · ')}`);
    }
