@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>힘 키우기</title>
-<meta name="claude:search" content="버튼을 눌러 힘을 모으고 업그레이드를 사는 방치형 클리커 게임. 헬스장 원판 모양의 큰 버튼이 있는 한국어 증분 게임.">
+<title>Unnamed Power Clicker</title>
+<meta name="description" content="An incremental clicker about gaining power, crafting sharders, and exploring challenge worlds.">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#e6e8ea;--card:#fff;--ink:#1c2126;--sub:#5c656e;--iron:#2d343b;--red:#c8372d}
@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',sans-serif}
 main{max-width:420px;margin:0 auto;padding:24px 16px;text-align:center}
-h1{font:400 clamp(36px,13vw,64px)/1.1 'Black Han Sans',sans-serif;margin:0;font-variant-numeric:tabular-nums}
+#power{font:400 clamp(36px,13vw,64px)/1.1 'Black Han Sans',sans-serif;margin:0;font-variant-numeric:tabular-nums}
 p{margin:4px 0;color:var(--sub)}
 button{font-family:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
@@ -50,20 +50,35 @@ h2{font-size:16px;margin:28px 0 4px}
 #wtabs{display:flex;gap:4px;margin-top:16px}
 #tabs button,#wtabs button{flex:1 0 22%;padding:10px;border:0;border-bottom:4px solid transparent;background:none;color:var(--sub);font-weight:700}
 #tabs button[aria-pressed="true"],#wtabs button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--red)}
+#game-title{font-size:clamp(23px,6vw,32px);line-height:1.15;letter-spacing:-.025em;margin:0 0 16px}
+.language{padding:14px;background:var(--card);border:1px solid var(--iron);border-radius:8px;margin-bottom:16px}
+.language h2{margin:0 0 10px}
+.language-options{display:flex;gap:8px}
+.language-options button{flex:1;min-height:44px;background:var(--card);color:var(--ink);border:1px solid var(--iron);border-radius:6px;font-weight:700}
+.language-options button[aria-pressed=true]{background:var(--iron);color:#fff}
+#wtabs{flex-wrap:wrap}
+.up b:last-child{white-space:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <div id="toasts" aria-live="polite"></div>
 <main>
-<nav id="tabs"><button data-tab="main">메인</button><button data-tab="auto">자동화</button><button data-tab="reb">환생</button><button data-tab="shd">샤더</button><button data-tab="world">월드</button><button data-tab="ach">업적</button><button data-tab="set">설정</button></nav>
-<p>가진 힘</p>
-<h1 id="power">0</h1>
+<h1 id="game-title">Unnamed Power Clicker</h1>
+<section id="first-language" class="language" aria-label="언어 선택 / Choose a language" hidden>
+<h2><span lang="ko">언어 선택</span> / <span lang="en">Choose a language</span></h2>
+<div class="language-options">
+<button type="button" data-language="ko" lang="ko">한국어</button><button type="button" data-language="en" lang="en">English</button>
+</div>
+</section>
+<nav id="tabs"><button data-tab="main"><span data-en="Home">메인</span></button><button data-tab="auto"><span data-en="Automation">자동화</span></button><button data-tab="reb"><span data-en="Rebirth">환생</span></button><button data-tab="shd"><span data-en="Sharders">샤더</span></button><button data-tab="world"><span data-en="Worlds">월드</span></button><button data-tab="ach"><span data-en="Achievements">업적</span></button><button data-tab="set"><span data-en="Settings">설정</span></button></nav>
+<p><span data-en="Power">가진 힘</span></p>
+<div id="power">0</div>
 <p id="stat"></p>
 <p id="saveerror" role="status" hidden></p>
 <div id="main-tab">
-<button id="lift">힘 얻기</button>
+<button id="lift"><span data-en="Gain power">힘 얻기</span></button>
 <section id="shop" hidden></section>
-<h2>마일스톤</h2>
+<h2><span data-en="Milestones">마일스톤</span></h2>
 <p id="m1"></p>
 <p id="m2"></p>
 <p id="m3"></p>
@@ -74,100 +89,111 @@ h2{font-size:16px;margin:28px 0 4px}
 <section id="auto-tab" hidden></section>
 <section id="reb-tab" hidden>
 <h2 id="shards"></h2>
-<p>환생하면 힘과 업그레이드가 초기화되고 샤드를 얻어요</p>
-<button class="up" id="rebirth"><b>환생하기</b><b id="gain"></b></button>
-<h2>환생 업그레이드</h2>
+<p><span data-en="Rebirth resets power and basic upgrades in exchange for shards.">환생하면 힘과 업그레이드가 초기화되고 샤드를 얻어요</span></p>
+<button class="up" id="rebirth"><b><span data-en="Rebirth">환생하기</span></b><b id="gain"></b></button>
+<h2><span data-en="Rebirth upgrades">환생 업그레이드</span></h2>
 <div id="perks"></div>
 </section>
 <section id="shd-tab" hidden>
 <h2 id="shshards"></h2>
-<p>가진 샤드를 전부 써서 샤더 하나를 무작위로 얻어요. 중복이면 더 많은 샤드를 쓴 쪽이 남아요.</p>
-<button class="up" id="pull"><b>샤더 획득</b><b id="pullcost"></b></button>
+<p><span data-en="Spend all your shards to craft a random sharder. For duplicates, the stronger version stays.">가진 샤드를 전부 써서 샤더 하나를 무작위로 얻어요. 중복이면 더 많은 샤드를 쓴 쪽이 남아요.</span></p>
+<button class="up" id="pull"><b><span data-en="Craft sharder">샤더 획득</span></b><b id="pullcost"></b></button>
 <p id="pulled" role="status"></p>
 <h2 id="shcount"></h2>
 <div id="shlist"></div>
 <h2 id="spcount"></h2>
-<p id="sacdesc">기본 샤더 4종을 모두 소모해 특수 샤더 하나를 얻어요</p>
-<button class="up" id="sac"><b>기본 샤더 희생</b><b id="saccost"></b></button>
+<p id="sacdesc"><span data-en="Consume all 4 basic sharders to craft a special sharder.">기본 샤더 4종을 모두 소모해 특수 샤더 하나를 얻어요</span></p>
+<button class="up" id="sac"><b><span data-en="Sacrifice basic sharders">기본 샤더 희생</span></b><b id="saccost"></b></button>
 <p id="sacmsg" role="status"></p>
 <div id="splist"></div>
-<button class="up" id="minion" hidden><b>샤드 미니언</b><b id="minionstate"></b></button>
-<h2>희귀 샤더</h2>
-<button class="up" disabled><b>특수 샤더 희생</b><b>준비 중</b></button>
+<button class="up" id="minion" hidden><b><span data-en="Shard Minion">샤드 미니언</span></b><b id="minionstate"></b></button>
+<h2><span data-en="Rare sharders">희귀 샤더</span></h2>
+<button class="up" disabled><b><span data-en="Sacrifice special sharders">특수 샤더 희생</span></b><b><span data-en="Coming soon">준비 중</span></b></button>
 </section>
 <section id="world-tab" hidden>
-<div id="wtabs"><button id="wtab-minus" data-w="minus">마이너스 월드</button><button id="wtab-time" data-w="time" hidden>타임 월드</button><button id="wtab-inf" data-w="inf" hidden>인피니티 월드</button><button id="wtab-sand" data-w="sand" hidden>모래 월드</button></div>
+<div id="wtabs"><button id="wtab-minus" data-w="minus"><span data-en="Minus World">마이너스 월드</span></button><button id="wtab-time" data-w="time" hidden><span data-en="Time World">타임 월드</span></button><button id="wtab-inf" data-w="inf" hidden><span data-en="Infinity World">인피니티 월드</span></button><button id="wtab-sand" data-w="sand" hidden><span data-en="Sand World">모래 월드</span></button></div>
 <div id="minus-pane">
-<h2>마이너스 월드</h2>
-<p>디버프를 고르고 입장하면 강제로 환생해요. 힘 1e500에 도달하면 성공이에요.</p>
+<h2><span data-en="Minus World">마이너스 월드</span></h2>
+<p><span data-en="Choose your debuffs and enter to trigger a rebirth. Reach 1e500 power to win.">디버프를 고르고 입장하면 강제로 환생해요. 힘 1e500에 도달하면 성공이에요.</span></p>
 <p id="reward1" style="white-space:pre-line"></p>
 <div id="debuffs"></div>
 <button class="up" id="enter"><b id="enterlabel"></b><b id="entercount"></b></button>
 <p id="worldmsg" role="status"></p>
 </div>
 <div id="time-pane" hidden>
-<h2>타임 월드</h2>
-<p>입장하면 강제로 환생해요. 5초 안에 아래 마일스톤에 도달하면 보상을 얻어요.</p>
+<h2><span data-en="Time World">타임 월드</span></h2>
+<p><span data-en="Entering triggers a rebirth. Reach the milestones below within 5 seconds to earn rewards.">입장하면 강제로 환생해요. 5초 안에 아래 마일스톤에 도달하면 보상을 얻어요.</span></p>
 <p id="timeleft"></p>
 <p id="tmil" style="white-space:pre-line"></p>
 <button class="up" id="tenter"><b id="tlabel"></b><b id="tcount"></b></button>
 <p id="timemsg" role="status" style="white-space:pre-line"></p>
 </div>
 <div id="inf-pane" hidden>
-<h2>인피니티 월드</h2>
-<p>입장하면 강제로 환생해요. 기본 업그레이드 3종의 레벨과 모든 샤더의 샤드값이 1.7e308로 고정되고, 업그레이드 구매와 샤더 생산은 멈춰요. 가진 스톤에 따라 고정이 풀려요. 나가면 샤더는 원래 값으로 돌아와요.</p>
+<h2><span data-en="Infinity World">인피니티 월드</span></h2>
+<p><span data-en="Entering triggers a rebirth. The three basic upgrade levels and all sharder values are locked at 1.7e308, and buying upgrades and crafting sharders stop. Stones lift some locks. Your original sharder values return when you leave.">입장하면 강제로 환생해요. 기본 업그레이드 3종의 레벨과 모든 샤더의 샤드값이 1.7e308로 고정되고, 업그레이드 구매와 샤더 생산은 멈춰요. 가진 스톤에 따라 고정이 풀려요. 나가면 샤더는 원래 값으로 돌아와요.</span></p>
 <p id="stones" style="white-space:pre-line"></p>
-<p>마일스톤</p>
+<p><span data-en="Milestones">마일스톤</span></p>
 <p id="imil" style="white-space:pre-line"></p>
 <button class="up" id="ienter"><b id="ilabel"></b><b id="icount"></b></button>
 <p id="infmsg" role="status" style="white-space:pre-line"></p>
 </div>
 <div id="sand-pane" hidden>
-<h2>모래 월드</h2>
-<p>입장하면 강제로 환생해요. 초당 보유한 힘의 30%만큼 모래를 생산하고, 모래가 힘보다 많아지면 월드에서 나와져요.</p>
+<h2><span data-en="Sand World">모래 월드</span></h2>
+<p><span data-en="Entering triggers a rebirth. Each second, sand increases by 30% of your current power. You are forced out if sand exceeds power.">입장하면 강제로 환생해요. 초당 보유한 힘의 30%만큼 모래를 생산하고, 모래가 힘보다 많아지면 월드에서 나와져요.</span></p>
 <p id="sandinfo"></p>
 <div id="sgauge" role="progressbar" aria-label="모래 게이지" aria-valuemin="0" aria-valuemax="100"><div id="sfill"></div><span id="spct"></span></div>
-<p>목표와 보상은 준비 중이에요.</p>
+<p><span data-en="Goals and rewards are coming soon.">목표와 보상은 준비 중이에요.</span></p>
 <button class="up" id="sentry"><b id="slabel"></b><b id="scount"></b></button>
 <p id="sandmsg" role="status"></p>
 </div>
 </section>
-<button class="up" id="spauto" hidden><b>특수 샤더 자동화</b><b id="spstate"></b></button>
+<button class="up" id="spauto" hidden><b><span data-en="Special sharder automation">특수 샤더 자동화</span></b><b id="spstate"></b></button>
 <section id="ach-tab" hidden><h2 id="achcount"></h2><div id="achs"></div></section>
 <section id="set-tab" hidden>
-<h2>통계</h2>
+<h2 id="language-title"><span data-en="Language">언어</span></h2>
+<div class="language-options" role="group" aria-labelledby="language-title">
+<button type="button" data-language="ko" lang="ko">한국어</button><button type="button" data-language="en" lang="en">English</button>
+</div>
+<p id="language-error" role="status" hidden></p>
+<h2><span data-en="Statistics">통계</span></h2>
 <dl id="game-stats">
-<div><dt>누적 진행 시간</dt><dd id="stat-time"></dd></div>
-<div><dt>오프라인 진행 시간</dt><dd id="stat-offline"></dd></div>
-<div><dt>힘 얻기 횟수</dt><dd id="stat-clicks"></dd></div>
-<div><dt>직접 환생 횟수</dt><dd id="stat-rebirths"></dd></div>
-<div><dt>최고 보유 힘</dt><dd id="stat-peak-power"></dd></div>
-<div><dt>최고 보유 샤드</dt><dd id="stat-peak-shards"></dd></div>
+<div><dt><span data-en="Total progress time">누적 진행 시간</span></dt><dd id="stat-time"></dd></div>
+<div><dt><span data-en="Offline progress time">오프라인 진행 시간</span></dt><dd id="stat-offline"></dd></div>
+<div><dt><span data-en="Power clicks">힘 얻기 횟수</span></dt><dd id="stat-clicks"></dd></div>
+<div><dt><span data-en="Manual rebirths">직접 환생 횟수</span></dt><dd id="stat-rebirths"></dd></div>
+<div><dt><span data-en="Peak power">최고 보유 힘</span></dt><dd id="stat-peak-power"></dd></div>
+<div><dt><span data-en="Peak shards">최고 보유 샤드</span></dt><dd id="stat-peak-shards"></dd></div>
 </dl>
-<p id="game-stats-note">기존 세이브에서 새 통계는 업데이트 후부터 기록해요. 최고 보유량에는 불러온 보유량도 포함돼요.</p>
-<h2>오프라인 진행</h2>
-<p>월드 도전 중이 아니라면 마지막 저장 시점의 자동 생산량으로 힘과 최후의 환생 샤드를 시간 제한 없이 얻어요. 켜 둔 샤더 자동화는 저장 당시의 샤드로 제작을 이어가고, 오프라인에 모은 샤드는 복귀할 때 받아요. 기본 업그레이드 자동 구매는 접속 중에만 진행돼요.</p>
-<h2>세이브파일</h2>
+<p id="game-stats-note"><span data-en="New statistics start tracking after the update. Peaks also include the amounts held in an imported save.">기존 세이브에서 새 통계는 업데이트 후부터 기록해요. 최고 보유량에는 불러온 보유량도 포함돼요.</span></p>
+<h2><span data-en="Offline progress">오프라인 진행</span></h2>
+<p><span data-en="Outside world challenges, you earn power and Last Rebirth shards at your saved production rates with no time limit. Enabled sharder automation uses your saved shards; offline shard earnings are credited when you return. Basic upgrades are only bought while online.">월드 도전 중이 아니라면 마지막 저장 시점의 자동 생산량으로 힘과 최후의 환생 샤드를 시간 제한 없이 얻어요. 켜 둔 샤더 자동화는 저장 당시의 샤드로 제작을 이어가고, 오프라인에 모은 샤드는 복귀할 때 받아요. 기본 업그레이드 자동 구매는 접속 중에만 진행돼요.</span></p>
+<h2><span data-en="Save data">세이브파일</span></h2>
 <textarea id="savetext" rows="6" aria-label="세이브 텍스트" placeholder="세이브 텍스트"></textarea>
-<button class="up" id="export"><b>저장하기 (텍스트 만들고 복사)</b></button>
-<button class="up" id="import"><b>불러오기</b></button>
+<button class="up" id="export"><b><span data-en="Export and copy save">저장하기 (텍스트 만들고 복사)</span></b></button>
+<button class="up" id="import"><b><span data-en="Import save">불러오기</span></b></button>
 <p id="savemsg" role="status"></p>
-<button id="reset">하드 리셋</button>
+<button id="reset"><span data-en="Hard reset">하드 리셋</span></button>
 </section>
 
 </main>
 <aside id="offline" aria-labelledby="offline-title" hidden>
-<h2 id="offline-title">오프라인 진행 결과</h2>
-<button id="offline-close" type="button">닫기</button>
+<h2 id="offline-title"><span data-en="Offline progress results">오프라인 진행 결과</span></h2>
+<button id="offline-close" type="button"><span data-en="Dismiss">닫기</span></button>
 <p id="offline-result" role="status"></p>
 </aside>
 <script src="https://cdn.jsdelivr.net/npm/break_infinity.js@2.2.0/dist/break_infinity.min.js"></script>
 <script>
+const LANGUAGE_KEY='power-clicker-language';
+const validLanguage=v=>v==='ko'||v==='en';
+let lang;
+try{lang=localStorage.getItem(LANGUAGE_KEY)}catch(e){console.warn('Could not read the language preference.',e)}
+const locale=lang==='en'?'en-US':'ko-KR';
+const tr=(ko,en)=>lang==='en'?en:ko;
 const KEY='power-clicker-v1';
 const UPS={
- btn:{name:'버튼 강화',base:30,first:20},
- gym:{name:'운동',base:30,first:20},
- acc:{name:'가속',base:100,first:100}
+ btn:{name:tr('버튼 강화',"Click Upgrade"),base:30,first:20},
+ gym:{name:tr('운동',"Training"),base:30,first:20},
+ acc:{name:tr('가속',"Acceleration"),base:100,first:100}
 };
 const AUTO={btn:100000,gym:100000,acc:1000000};
 // 수 체계: break_infinity.js의 Decimal (1e308 너머까지 가능)
@@ -179,17 +205,17 @@ const cap=v=>Number.isNaN(v.mantissa)||Number.isNaN(v.exponent)?D(0):v.gte(MAX)?
 const freshStats=()=>({clicks:0,rebirths:0,offline:0,peakPower:D(0),peakShards:D(0)});
 const fresh=()=>({power:D(0),unlocked:false,autoOpen:false,rebOpen:false,shards:D(0),perk:{},shaderOpen:false,inf:false,infSaved:null,iw:{},sand:null,shader:{},making:{},time:0,perk2Open:false,worldOpen:false,world:null,best:0,tw:{},timeRun:null,minionOn:true,spAuto:true,ach:{},lv:{btn:D(0),gym:D(0),acc:D(0)},own:{},on:{},stats:freshStats()});
 const PERKS={
- gym:{name:'효율적 운동',text:'운동 레벨당 초당 힘 +10',shard:1,power:0},
- brain:{name:'브레인 가속',text:'가속 가격 상승폭 100 → 50',shard:1,power:1e7},
- iron:{name:'강철 손가락',text:'힘 얻기 버튼 위력 +10,000',shard:2,power:0},
- bulk:{name:'벌크 자동화',text:'자동화가 한 번에 가능한 최대치를 구매',shard:1000,power:0},
- qol:{name:'이게 qol이지',text:'업그레이드가 더 이상 힘을 소비하지 않음',shard:1e7,power:0},
- trickle:{name:'낙수효과',text:'보유한 샤드만큼 힘 생산량을 곱함',shard:2e12,power:0},
- keep:{name:'샤드 보존',text:'기본 샤더를 만들 때 샤드를 소모하지 않음',shard:1e250,power:0,late:true},
- minion:{name:'샤드 미니언',text:'기본 샤더 제작 자동화',shard:1e300,power:0,late:true}
+ gym:{name:tr('효율적 운동',"Efficient Training"),text:tr('운동 레벨당 초당 힘 +10',"+10 power per second per Training level"),shard:1,power:0},
+ brain:{name:tr('브레인 가속',"Brain Boost"),text:tr('가속 가격 상승폭 100 → 50',"Acceleration price increase: 100 → 50"),shard:1,power:1e7},
+ iron:{name:tr('강철 손가락',"Steel Finger"),text:tr('힘 얻기 버튼 위력 +10,000',"+10,000 power per click"),shard:2,power:0},
+ bulk:{name:tr('벌크 자동화',"Bulk Automation"),text:tr('자동화가 한 번에 가능한 최대치를 구매',"Automation buys as many levels as it can afford."),shard:1000,power:0},
+ qol:{name:tr('이게 qol이지',"That's QoL"),text:tr('업그레이드가 더 이상 힘을 소비하지 않음',"Basic upgrades no longer spend power."),shard:1e7,power:0},
+ trickle:{name:tr('낙수효과',"Trickle-Down"),text:tr('보유한 샤드만큼 힘 생산량을 곱함',"Multiplies power production by your shard balance."),shard:2e12,power:0},
+ keep:{name:tr('샤드 보존',"Shard Conservation"),text:tr('기본 샤더를 만들 때 샤드를 소모하지 않음',"Crafting basic sharders no longer spends shards."),shard:1e250,power:0,late:true},
+ minion:{name:tr('샤드 미니언',"Shard Minion"),text:tr('기본 샤더 제작 자동화',"Automatically crafts basic sharders."),shard:1e300,power:0,late:true}
 };
 // 마이너스 월드 디버프
-const DEBUFFS=['버튼 강화 구매 불가','운동 구매 불가','가속 구매 불가','기본 샤더 능력 없음','특수 샤더 능력 없음','낙수효과 소프트캡 강화 (^0.25 → ^0.05로 고정)'];
+const DEBUFFS=[tr('버튼 강화 구매 불가',"Cannot buy Click Upgrades"),tr('운동 구매 불가',"Cannot buy Training"),tr('가속 구매 불가',"Cannot buy Acceleration"),tr('기본 샤더 능력 없음',"Basic sharder effects disabled"),tr('특수 샤더 능력 없음',"Special sharder effects disabled"),tr('낙수효과 소프트캡 강화 (^0.25 → ^0.05로 고정)',"Stronger Trickle-Down soft cap (fixed at ^0.05)")];
 const deb=n=>!!s.world&&s.world.includes(n);
 const perk=k=>s.perk[k];
 const sh=k=>deb(k in SHADERS?4:5)?undefined:s.shader[k];
@@ -219,10 +245,35 @@ function hydrate(d){
 }
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.lv)s=hydrate(d)}catch(e){console.warn('자동 저장을 불러오지 못했어요.',e)}
 const $=id=>document.getElementById(id);
+document.documentElement.lang=lang==='en'?'en':'ko';
+for(const node of document.querySelectorAll('[data-en]')){
+ if(lang==='en')node.textContent=node.dataset.en;
+}
+$('savetext').placeholder=tr('세이브 텍스트','Save text');
+$('savetext').setAttribute('aria-label',$('savetext').placeholder);
+$('sgauge').setAttribute('aria-label',tr('모래 게이지','Sand gauge'));
+$('first-language').hidden=validLanguage(lang);
+for(const button of document.querySelectorAll('[data-language]')){
+ const next=button.dataset.language;
+ button.setAttribute('aria-pressed',String(next===lang));
+ button.onclick=()=>{
+  if(next===lang)return;
+  try{localStorage.setItem(LANGUAGE_KEY,next)}catch(e){
+   console.warn('Could not save the language preference.',e);
+   const error=$('language-error');
+   error.textContent=tr('언어 설정을 저장하지 못했어요. 브라우저 저장소를 확인해 주세요.','Could not save the language preference. Check your browser storage settings.');
+   error.hidden=false;
+   button.closest('#first-language')?.appendChild(error);
+   return;
+  }
+  save();
+  location.reload();
+ };
+}
 // 100만 이상은 지수 표기 (반올림 없이 버림)
 const fmt=v=>{
  const d=D(v);
- if(d.lt(1e6))return (Math.floor(d.toNumber()*100+1e-6)/100).toLocaleString('ko-KR');
+ if(d.lt(1e6))return (Math.floor(d.toNumber()*100+1e-6)/100).toLocaleString(locale);
  const e=d.exponent;
  return Math.floor(d.mantissa*100+1e-6)/100+'e'+(e<1e6?e:fmt(e));
 };
@@ -236,8 +287,8 @@ const gymPow=()=>perk('gym')?10:1;
 const TSOFT=D('1e150');
 const trickle=()=>!perk('trickle')?D(1):s.shards.lte(TSOFT)?s.shards.max(1):s.shards.div(TSOFT).pow(deb(6)?0.05:s.tw.c?0.27:0.25).mul(TSOFT);
 // 샤더: s.shader[k]에는 획득할 때 쓴 샤드 수(x)를 저장
-const SHADERS={last:'최후의 환생',glass:'모래시계',bench:'벤치 프레스',boost:'샤더 인핸서'};
-const SPECIAL={shiny:'샤이니 샤드',fast:'패스트 샤드',punch:'펀치머신',friday:'블랙 프라이데이'};
+const SHADERS={last:tr('최후의 환생',"Last Rebirth"),glass:tr('모래시계',"Hourglass"),bench:tr('벤치 프레스',"Bench Press"),boost:tr('샤더 인핸서',"Sharder Enhancer")};
+const SPECIAL={shiny:tr('샤이니 샤드',"Shiny Shard"),fast:tr('패스트 샤드',"Fast Shard"),punch:tr('펀치머신',"Punch Machine"),friday:tr('블랙 프라이데이',"Black Friday")};
 const NAMES={...SHADERS,...SPECIAL};
 const SHREQ=D('1e165');
 const owned=()=>Object.keys(s.shader).length;
@@ -253,14 +304,14 @@ const punch=()=>sh('punch')?xv('punch').pow(1/4):D(1);
 const friday=()=>sh('friday')?xv('friday').pow(1/6):D(1);
 const speed=()=>sh('fast')?Math.max(0,1-lg('fast')/1000):1;
 const shText={
- last:()=>`초당 환생 샤드의 ${lastPct().toFixed(2)}%를 획득`,
- glass:()=>`플레이 시간에 비례해 샤드 획득 ×${fmt(glass())}`,
- bench:()=>`보유 샤더 수에 따라 힘 생산량 ×${fmt(bench())}`,
- boost:()=>'다른 샤더의 효과를 증가',
- shiny:()=>`샤드 획득 ×${fmt(shiny())}`,
- fast:()=>`샤더 생산 시간 ${fmt((1-speed())*100)}% 감소`,
- punch:()=>`힘 생산량 ×${fmt(punch())}`,
- friday:()=>`기본 업그레이드 레벨 ×${fmt(friday())} (가격은 그대로)`
+ last:()=>(lang==='en'?`Gain ${lastPct().toFixed(2)}% of rebirth shards per second`:`초당 환생 샤드의 ${lastPct().toFixed(2)}%를 획득`),
+ glass:()=>(lang==='en'?`Shard gain ×${fmt(glass())} based on play time`:`플레이 시간에 비례해 샤드 획득 ×${fmt(glass())}`),
+ bench:()=>(lang==='en'?`Power production ×${fmt(bench())} based on sharders owned`:`보유 샤더 수에 따라 힘 생산량 ×${fmt(bench())}`),
+ boost:()=>tr('다른 샤더의 효과를 증가',"Boosts other sharders."),
+ shiny:()=>(lang==='en'?`Shard gain ×${fmt(shiny())}`:`샤드 획득 ×${fmt(shiny())}`),
+ fast:()=>(lang==='en'?`Sharder crafting time reduced by ${fmt((1-speed())*100)}%`:`샤더 생산 시간 ${fmt((1-speed())*100)}% 감소`),
+ punch:()=>(lang==='en'?`Power production ×${fmt(punch())}`:`힘 생산량 ×${fmt(punch())}`),
+ friday:()=>(lang==='en'?`Basic upgrade levels ×${fmt(friday())} (prices unchanged)`:`기본 업그레이드 레벨 ×${fmt(friday())} (가격은 그대로)`)
 };
 // 샤더 생산: 카테고리별로 따로 진행
 const CATS={basic:{pool:SHADERS,sec:10,msg:'pulled'},special:{pool:SPECIAL,sec:30,msg:'sacmsg'}};
@@ -278,7 +329,7 @@ function complete(c){
  const old=s.shader[k],better=!old||m.x.gt(old);
  if(better)s.shader[k]=m.x;
  delete s.making[c];
- $(CATS[c].msg).textContent=`🎉 ${NAMES[k]} 획득!`+(old?(better?' (중복: 더 강하게 덮어씀)':' (중복: 기존 것을 유지)'):' (새로운 샤더)');
+ $(CATS[c].msg).textContent=(lang==='en'?`🎉 Crafted ${NAMES[k]}!`:`🎉 ${NAMES[k]} 획득!`)+(old?(better?tr(' (중복: 더 강하게 덮어씀)'," (duplicate: stronger version kept)"):tr(' (중복: 기존 것을 유지)'," (duplicate: existing version kept)")):tr(' (새로운 샤더)'," (new sharder)"));
  return {name:NAMES[k],better};
 }
 function finish(){
@@ -301,7 +352,7 @@ function autoCraft(){
   if(x)start(c,x,true);
  }
 }
-const left=c=>`생산 중 ${Math.ceil(Math.max(0,endOf(s.making[c],c)-Date.now())/1000)}초`;
+const left=c=>(lang==='en'?`Crafting: ${Math.ceil(Math.max(0,endOf(s.making[c],c)-Date.now())/1000)}s left`:`생산 중 ${Math.ceil(Math.max(0,endOf(s.making[c],c)-Date.now())/1000)}초`);
 const click=()=>cap((eff(s.lv.btn.mul(friday())).mul(mult()).add(perk('iron')?10001:1).mul(trickle()).mul(bench()).mul(punch())).mul(infBonus()));
 const auto=()=>cap((eff(s.lv.gym.mul(friday())).mul(gymPow()).mul(mult()).mul(trickle()).mul(bench()).mul(punch())).mul(infBonus()));
 const shardGain=()=>s.power.sqrt().div(1000).add(0.5).floor().mul(glass()).mul(shiny()).mul(timeBonus()).mul(s.iw&&s.iw.b?D('1e30'):D(1)).floor();
@@ -309,30 +360,30 @@ const shardGain=()=>s.power.sqrt().div(1000).add(0.5).floor().mul(glass()).mul(s
 const timeMul=()=>Decimal.pow(10,10*Math.log10(s.time/20+5));
 const timeBonus=()=>s.best>=4?timeMul():D(1);
 const ACHS=[
- ['첫 걸음!','버튼을 클릭하세요',()=>s.unlocked],
- ['10^2','힘을 100만큼 얻으세요',()=>s.autoOpen||s.power.gte(100)],
- ['산업 혁명 시대','자동화를 해금하세요',()=>s.autoOpen],
- ['방치형 게임의 필수품','환생하세요',()=>s.shards.gt(0)||Object.keys(s.perk).length>0],
- ['네? 벌써 급증기요?','낙수효과 업그레이드를 구매하세요',()=>s.perk.trickle],
- ['어디다 쓰는 물건인고','샤더를 획득하세요',()=>owned()>0],
- ['다 모았다!','특수 샤더를 전부 획득하세요',()=>Object.keys(SPECIAL).every(k=>s.shader[k])],
- ['미지의 세계로','마이너스 월드에 입장하세요',()=>s.world||s.best>0],
- ['빨리 빨리!','타임 월드에 입장하세요',()=>s.tw.e||s.timeRun||s.tw.a||s.tw.b],
- ['타노스?!','인피니티 월드에 입장하세요',()=>s.inf||s.iw.e]
+ [tr('첫 걸음!',"First Step!"),tr('버튼을 클릭하세요',"Click the power button."),()=>s.unlocked],
+ ['10^2',tr('힘을 100만큼 얻으세요',"Reach 100 power."),()=>s.autoOpen||s.power.gte(100)],
+ [tr('산업 혁명 시대',"Industrial Revolution"),tr('자동화를 해금하세요',"Unlock automation."),()=>s.autoOpen],
+ [tr('방치형 게임의 필수품',"An Idle Game Staple"),tr('환생하세요',"Rebirth."),()=>s.shards.gt(0)||Object.keys(s.perk).length>0],
+ [tr('네? 벌써 급증기요?',"Growing Already?"),tr('낙수효과 업그레이드를 구매하세요',"Buy the Trickle-Down upgrade."),()=>s.perk.trickle],
+ [tr('어디다 쓰는 물건인고',"What's This For?"),tr('샤더를 획득하세요',"Craft a sharder."),()=>owned()>0],
+ [tr('다 모았다!',"Gotta Craft Them All!"),tr('특수 샤더를 전부 획득하세요',"Collect every special sharder."),()=>Object.keys(SPECIAL).every(k=>s.shader[k])],
+ [tr('미지의 세계로',"Into the Unknown"),tr('마이너스 월드에 입장하세요',"Enter Minus World."),()=>s.world||s.best>0],
+ [tr('빨리 빨리!',"Quick, Quick!"),tr('타임 월드에 입장하세요',"Enter Time World."),()=>s.tw.e||s.timeRun||s.tw.a||s.tw.b],
+ [tr('타노스?!',"Thanos?!"),tr('인피니티 월드에 입장하세요',"Enter Infinity World."),()=>s.inf||s.iw.e]
 ];
 function toast(name){
  const t=document.createElement('div');
- t.className='toast';t.textContent=`🏆 업적 달성! ${name}`;
+ t.className='toast';t.textContent=(lang==='en'?`🏆 Achievement unlocked: ${name}`:`🏆 업적 달성! ${name}`);
  $('toasts').appendChild(t);
  setTimeout(()=>t.remove(),3500);
 }
 function achRender(){
  ACHS.forEach((a,i)=>{if(a[2]()&&!s.ach[i]){s.ach[i]=true;toast(a[0])}const d=$('ach-'+i);d.querySelector('span b').textContent=`${s.ach[i]?'🏆':'🔒'} ${a[0]}`});
- $('achcount').textContent=`업적 ${Object.keys(s.ach).length}/${ACHS.length}`;
+ $('achcount').textContent=(lang==='en'?`Achievements ${Object.keys(s.ach).length}/${ACHS.length}`:`업적 ${Object.keys(s.ach).length}/${ACHS.length}`);
  $('ach-tab').hidden=tab!=='ach';
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
- $('spauto').hidden=s.best<2;$('spstate').textContent=s.spAuto?'켜짐':'꺼짐';
- $('sacdesc').textContent=s.best>=2?'기본 샤더 4종이 있으면 소모하지 않고 특수 샤더를 만들어요':'기본 샤더 4종을 모두 소모해 특수 샤더 하나를 얻어요';
+ $('spauto').hidden=s.best<2;$('spstate').textContent=s.spAuto?tr('켜짐',"On"):tr('꺼짐',"Off");
+ $('sacdesc').textContent=s.best>=2?tr('기본 샤더 4종이 있으면 소모하지 않고 특수 샤더를 만들어요',"Own all 4 basic sharders to craft a special sharder without consuming them."):tr('기본 샤더 4종을 모두 소모해 특수 샤더 하나를 얻어요',"Consume all 4 basic sharders to craft a special sharder.");
 }
 const canPerk=k=>s.shards.gte(PERKS[k].shard)&&has(PERKS[k].power);
 function clean(){
@@ -342,14 +393,14 @@ function clean(){
 }
 function statsDuration(value){
  const t=Math.floor(value),h=Math.floor(t/3600),m=Math.floor(t/60)%60;
- return `${h?h.toLocaleString('ko-KR')+'시간 ':''}${m||h?m+'분 ':''}${t%60}초`;
+ return `${h?h.toLocaleString(locale)+tr('시간 ',' hr '):''}${m||h?m+tr('분 ',' min '):''}${t%60}${tr('초',' sec')}`;
 }
 function renderStats(){
  const {clicks,rebirths,offline,peakPower,peakShards}=s.stats;
  $('stat-time').textContent=statsDuration(s.time);
  $('stat-offline').textContent=statsDuration(offline);
- $('stat-clicks').textContent=clicks.toLocaleString('ko-KR')+'회';
- $('stat-rebirths').textContent=rebirths.toLocaleString('ko-KR')+'회';
+ $('stat-clicks').textContent=clicks.toLocaleString(locale)+tr('회',"");
+ $('stat-rebirths').textContent=rebirths.toLocaleString(locale)+tr('회',"");
  $('stat-peak-power').textContent=fmt(peakPower);
  $('stat-peak-shards').textContent=fmt(peakShards);
 }
@@ -357,9 +408,9 @@ const slope=k=>k==='acc'&&perk('brain')?50:UPS[k].base;
 // x = 이번에 살 레벨
 const cost=k=>s.lv[k].mul(slope(k)).add(UPS[k].first);
 const desc={
- btn:()=>`버튼 위력 +${fmt(mult())}`,
- gym:()=>`초당 힘 +${fmt(mult().mul(gymPow()))}`,
- acc:()=>`위 두 업그레이드 효과 ×${fmt(mult())} → ×${fmt(mult().add(1))}`
+ btn:()=>(lang==='en'?`Click power +${fmt(mult())}`:`버튼 위력 +${fmt(mult())}`),
+ gym:()=>(lang==='en'?`Power per second +${fmt(mult().mul(gymPow()))}`:`초당 힘 +${fmt(mult().mul(gymPow()))}`),
+ acc:()=>(lang==='en'?`Upgrade effects ×${fmt(mult())} → ×${fmt(mult().add(1))}`:`위 두 업그레이드 효과 ×${fmt(mult())} → ×${fmt(mult().add(1))}`)
 };
 for(const k in UPS){
  const b=document.createElement('button');
@@ -417,7 +468,7 @@ DEBUFFS.forEach((t,i)=>{
 });
 $('enter').onclick=()=>{
  if(s.inf||s.sand)return;
- if(s.world){s.world=null;$('worldmsg').textContent='마이너스 월드에서 나왔어요';render();save();return}
+ if(s.world){s.world=null;$('worldmsg').textContent=tr('마이너스 월드에서 나왔어요',"You left Minus World.");render();save();return}
  if(!sel.size||s.timeRun)return;
  if(!entering){entering=setTimeout(()=>{entering=0;render()},3000);render();return}
  clearTimeout(entering);entering=0;
@@ -428,7 +479,7 @@ document.querySelectorAll('#wtabs button').forEach(b=>b.onclick=()=>{wtab=b.data
 function leaveSand(t){s.sand=null;$('sandmsg').textContent=t;render();save()}
 let sentering=0;
 $('sentry').onclick=()=>{
- if(s.sand){leaveSand('모래 월드에서 나왔어요');return}
+ if(s.sand){leaveSand(tr('모래 월드에서 나왔어요',"You left Sand World."));return}
  if(s.world||s.timeRun||s.inf)return;
  if(!sentering){sentering=setTimeout(()=>{sentering=0;render()},3000);render();return}
  clearTimeout(sentering);sentering=0;
@@ -440,7 +491,7 @@ $('ienter').onclick=()=>{
  if(s.inf){
   // 나가기: 샤더 복원, 고정된 레벨로 얻은 힘은 가져가지 않음
   s.shader=s.infSaved||{};s.infSaved=null;s.inf=false;s.power=startPower();s.lv=fresh().lv;last=Date.now();
-  $('infmsg').textContent='인피니티 월드에서 나왔어요';render();save();return;
+  $('infmsg').textContent=tr('인피니티 월드에서 나왔어요',"You left Infinity World.");render();save();return;
  }
  if(s.world||s.timeRun||s.sand)return;
  if(!ientering){ientering=setTimeout(()=>{ientering=0;render()},3000);render();return}
@@ -496,8 +547,8 @@ function autoBuy(){
 $('export').onclick=()=>{
  save();
  const t=$('savetext');t.value=btoa(JSON.stringify(s));t.select();
- const manual=()=>$('savemsg').textContent='위 텍스트를 길게 눌러 직접 복사하세요';
- try{navigator.clipboard.writeText(t.value).then(()=>$('savemsg').textContent='복사했어요',manual)}catch(e){manual()}
+ const manual=()=>$('savemsg').textContent=tr('위 텍스트를 길게 눌러 직접 복사하세요',"Copy the save text manually.");
+ try{navigator.clipboard.writeText(t.value).then(()=>$('savemsg').textContent=tr('복사했어요',"Copied."),manual)}catch(e){manual()}
 };
 $('import').onclick=()=>{
  try{
@@ -506,73 +557,73 @@ $('import').onclick=()=>{
   s=hydrate(d);last=Date.now();save();render();
   $('offline').hidden=true;
   $('pulled').textContent=$('sacmsg').textContent='';
-  $('savemsg').textContent='불러왔어요';
- }catch(e){$('savemsg').textContent='세이브 텍스트가 올바르지 않아요'}
+  $('savemsg').textContent=tr('불러왔어요',"Save imported.");
+ }catch(e){$('savemsg').textContent=tr('세이브 텍스트가 올바르지 않아요',"Invalid save text.")}
 };
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
 function render(){
  finish();
  clean();
  if(s.timeRun){
-  const TWR=[['1e1000','a','환생 시 힘 100개로 시작'],['1e1300','c','낙수효과 소프트캡 완화'],['1e1500','d','인피니티 월드 해금'],['1e2420','f','타임 스톤 획득']];
+  const TWR=[['1e1000','a',tr('환생 시 힘 100개로 시작',"Start with 100 power after rebirth")],['1e1300','c',tr('낙수효과 소프트캡 완화',"Weaker Trickle-Down soft cap")],['1e1500','d',tr('인피니티 월드 해금',"Unlock Infinity World")],['1e2420','f',tr('타임 스톤 획득',"Earn the Time Stone")]];
   s.timeRun.got=s.timeRun.got||[];
   for(const [m,k,t] of TWR)if(s.power.gte(m)&&!s.timeRun.got.includes(k)){
    s.timeRun.got.push(k);s.timeRun.hit=true;
-   if(!s.tw[k]){$('timemsg').textContent+=`🏆 ${m} 달성! 보상 획득: ${t}\n`;toast('타임 월드 보상: '+t)}
+   if(!s.tw[k]){$('timemsg').textContent+=(lang==='en'?`🏆 Reached ${m}! Reward: ${t}\n`:`🏆 ${m} 달성! 보상 획득: ${t}\n`);toast(tr('타임 월드 보상: ',"Time World reward: ")+t)}
    s.tw[k]=true;
   }
-  if(Date.now()>=s.timeRun.end){$('timemsg').textContent=(s.timeRun.got.length?$('timemsg').textContent+'⏱ 시간 종료':'⏱ 시간 종료! 보상 마일스톤에 닿지 못했어요');s.timeRun=null;save()}
+  if(Date.now()>=s.timeRun.end){$('timemsg').textContent=(s.timeRun.got.length?$('timemsg').textContent+tr('⏱ 시간 종료',"⏱ Time is up"):tr('⏱ 시간 종료! 보상 마일스톤에 닿지 못했어요',"⏱ Time is up! No reward milestones reached."));s.timeRun=null;save()}
  }
  if(s.world&&s.power.gte('1e500')){
   s.best=Math.max(s.best,s.world.length);
-  $('worldmsg').textContent=`🏆 디버프 ${s.world.length}개로 성공!`;s.world=null;save();
+  $('worldmsg').textContent=(lang==='en'?`🏆 Cleared with ${s.world.length} debuffs!`:`🏆 디버프 ${s.world.length}개로 성공!`);s.world=null;save();
  }
  if(s.power.gte('1e500'))s.perk2Open=true;
  if(s.power.gte('1e625'))s.worldOpen=true;
  if(tab==='world'&&!s.worldOpen)tab='main';
  document.querySelector('[data-tab="world"]').hidden=!s.worldOpen;
  $('world-tab').hidden=tab!=='world';
- $('m5').textContent=`${s.perk2Open?'✅':'🔒'} 힘 1e500: 환생 업그레이드 추가 해금`;
- $('m6').textContent=`${s.worldOpen?'✅':'🔒'} 힘 1e625: 마이너스 월드 해금`;
+ $('m5').textContent=(lang==='en'?`${s.perk2Open?'✅':'🔒'} 1e500 power: More rebirth upgrades`:`${s.perk2Open?'✅':'🔒'} 힘 1e500: 환생 업그레이드 추가 해금`);
+ $('m6').textContent=(lang==='en'?`${s.worldOpen?'✅':'🔒'} 1e625 power: Minus World`:`${s.worldOpen?'✅':'🔒'} 힘 1e625: 마이너스 월드 해금`);
  DEBUFFS.forEach((t,i)=>{const b=$('deb-'+(i+1));b.setAttribute('aria-pressed',s.world?deb(i+1):sel.has(i+1));b.disabled=!!s.world});
- $('enterlabel').textContent=s.world?'포기하고 나가기':entering?'한 번 더 누르기':'입장하기';
- $('entercount').textContent=s.world?`도전 중 (${s.world.length}개)`:`${sel.size}개 선택 · 최고 ${s.best}개`;
+ $('enterlabel').textContent=s.world?tr('포기하고 나가기',"Leave challenge"):entering?tr('한 번 더 누르기',"Press again to confirm"):tr('입장하기',"Enter");
+ $('entercount').textContent=s.world?(lang==='en'?`In progress (${s.world.length} debuffs)`:`도전 중 (${s.world.length}개)`):(lang==='en'?`${sel.size} selected · best ${s.best}`:`${sel.size}개 선택 · 최고 ${s.best}개`);
  $('enter').disabled=s.inf||!!s.sand||(!s.world&&(!sel.size||!!s.timeRun));
- $('reward1').textContent=['업그레이드 소프트캡 완화 (^0.25 → ^0.27)','특수 샤더가 기본 샤더를 소모하지 않음 + 특수 샤더 자동화','타임 월드 해금',`플레이 시간에 비례해 샤드 획득 증가 (${s.best>=4?'현재':'지금 해금하면'} ×${fmt(timeMul())})`,'파워 스톤 획득'].map((t,i)=>`${s.best>i?'✅':'🔒'} ${i+1}개 성공 보상: ${t}`).join('\n');
+ $('reward1').textContent=[tr('업그레이드 소프트캡 완화 (^0.25 → ^0.27)',"Weaker upgrade soft cap (^0.25 → ^0.27)"),tr('특수 샤더가 기본 샤더를 소모하지 않음 + 특수 샤더 자동화',"Special sharders no longer consume basic sharders; unlock special sharder automation"),tr('타임 월드 해금',"Unlock Time World"),(lang==='en'?`Shard gain scales with play time (${s.best>=4?'current':'if unlocked now'} ×${fmt(timeMul())})`:`플레이 시간에 비례해 샤드 획득 증가 (${s.best>=4?'현재':'지금 해금하면'} ×${fmt(timeMul())})`),tr('파워 스톤 획득',"Earn the Power Stone")].map((t,i)=>(lang==='en'?`${s.best>i?'✅':'🔒'} Reward for ${i+1} debuffs: ${t}`:`${s.best>i?'✅':'🔒'} ${i+1}개 성공 보상: ${t}`)).join('\n');
  const tOpen=s.best>=3;
  if(wtab==='time'&&!tOpen)wtab='minus';
  const iOpen=!!s.tw.d||s.inf;
- if(s.inf&&s.power.gte('1e1100')&&!s.iw.c){s.iw.c=true;$('infmsg').textContent+='\n🏆 1e1100 달성! 보상 획득: 모래 월드 해금';toast('인피니티 월드 보상: 모래 월드 해금')}
+ if(s.inf&&s.power.gte('1e1100')&&!s.iw.c){s.iw.c=true;$('infmsg').textContent+=tr('\n🏆 1e1100 달성! 보상 획득: 모래 월드 해금',"\n🏆 Reached 1e1100! Reward: Sand World unlocked");toast(tr('인피니티 월드 보상: 모래 월드 해금',"Infinity World reward: Sand World unlocked"))}
  const sOpen=!!s.iw.c||!!s.sand;
  if(wtab==='sand'&&!sOpen)wtab='minus';
  $('wtab-sand').hidden=!sOpen;$('wtab-sand').setAttribute('aria-pressed',wtab==='sand');$('sand-pane').hidden=wtab!=='sand';
- $('slabel').textContent=s.sand?'포기하고 나가기':sentering?'한 번 더 누르기':'입장하기';
- $('scount').textContent=s.sand?'도전 중':'강제 환생';
+ $('slabel').textContent=s.sand?tr('포기하고 나가기',"Leave challenge"):sentering?tr('한 번 더 누르기',"Press again to confirm"):tr('입장하기',"Enter");
+ $('scount').textContent=s.sand?tr('도전 중',"In progress"):tr('강제 환생',"Forced rebirth");
  $('sentry').disabled=!s.sand&&(!!s.world||!!s.timeRun||s.inf);
- $('sandinfo').textContent=s.sand?`모래 ${fmt(s.sand)} / 힘 ${fmt(s.power)}`:'';
+ $('sandinfo').textContent=s.sand?(lang==='en'?`Sand ${fmt(s.sand)} / power ${fmt(s.power)}`:`모래 ${fmt(s.sand)} / 힘 ${fmt(s.power)}`):'';
  {const r=s.sand?(s.power.lte(0)?1:Math.min(1,Math.max(0,s.sand.div(s.power).toNumber()))):0,pct=Math.round(r*100);
   $('sfill').style.width=pct+'%';$('sgauge').classList.toggle('warn',pct>=80);
-  $('sgauge').setAttribute('aria-valuenow',pct);$('spct').textContent=s.sand?`${pct}% (100%가 되면 퇴장)`:'대기 중';}
- if(s.inf&&s.power.gte('1e666')&&!s.iw.a){s.iw.a=true;$('infmsg').textContent='🏆 1e666 달성! 보상 획득: 힘 생산량 ×1e75';toast('인피니티 월드 보상: 힘 생산량 ×1e75')}
- if(s.inf&&s.power.gte('1e1046')&&!s.iw.b){s.iw.b=true;$('infmsg').textContent+='\n🏆 1e1046 달성! 보상 획득: 샤드 생산량 ×1e30';toast('인피니티 월드 보상: 샤드 생산량 ×1e30')}
- $('stones').textContent=`${hasStone('power')?'✅':'🔒'} 파워 스톤: 버튼 강화 업그레이드 고정 해제 (마이너스 월드 5개 성공)`+`\n${hasStone('time')?'✅':'🔒'} 타임 스톤: 모래시계 샤드값 고정 해제 (타임 월드 1e2420)`;
- $('imil').textContent=`${s.iw.a?'✅':'🔒'} 힘 1e666: 힘 생산량 ×1e75\n${s.iw.b?'✅':'🔒'} 힘 1e1046: 샤드 생산량 ×1e30`;
+  $('sgauge').setAttribute('aria-valuenow',pct);$('spct').textContent=s.sand?(lang==='en'?`${pct}% (leave at 100%)`:`${pct}% (100%가 되면 퇴장)`):tr('대기 중',"Not started");}
+ if(s.inf&&s.power.gte('1e666')&&!s.iw.a){s.iw.a=true;$('infmsg').textContent=tr('🏆 1e666 달성! 보상 획득: 힘 생산량 ×1e75',"🏆 Reached 1e666! Reward: ×1e75 power production");toast(tr('인피니티 월드 보상: 힘 생산량 ×1e75',"Infinity World reward: ×1e75 power production"))}
+ if(s.inf&&s.power.gte('1e1046')&&!s.iw.b){s.iw.b=true;$('infmsg').textContent+=tr('\n🏆 1e1046 달성! 보상 획득: 샤드 생산량 ×1e30',"\n🏆 Reached 1e1046! Reward: ×1e30 shard gain");toast(tr('인피니티 월드 보상: 샤드 생산량 ×1e30',"Infinity World reward: ×1e30 shard gain"))}
+ $('stones').textContent=(lang==='en'?`${hasStone('power')?'✅':'🔒'} Power Stone: unlocks Click Upgrades (clear Minus World with 5 debuffs)`:`${hasStone('power')?'✅':'🔒'} 파워 스톤: 버튼 강화 업그레이드 고정 해제 (마이너스 월드 5개 성공)`)+(lang==='en'?`\n${hasStone('time')?'✅':'🔒'} Time Stone: unlocks the Hourglass value (1e2420 in Time World)`:`\n${hasStone('time')?'✅':'🔒'} 타임 스톤: 모래시계 샤드값 고정 해제 (타임 월드 1e2420)`);
+ $('imil').textContent=(lang==='en'?`${s.iw.a?'✅':'🔒'} 1e666 power: ×1e75 power production\n${s.iw.b?'✅':'🔒'} 1e1046 power: ×1e30 shard gain`:`${s.iw.a?'✅':'🔒'} 힘 1e666: 힘 생산량 ×1e75\n${s.iw.b?'✅':'🔒'} 힘 1e1046: 샤드 생산량 ×1e30`);
  if(wtab==='inf'&&!iOpen)wtab='minus';
  $('wtab-time').hidden=!tOpen;$('wtab-inf').hidden=!iOpen;
  $('wtabs').hidden=!tOpen&&!iOpen&&!sOpen;
  $('wtab-inf').setAttribute('aria-pressed',wtab==='inf');$('inf-pane').hidden=wtab!=='inf';
- $('ilabel').textContent=s.inf?'나가기':ientering?'한 번 더 누르기':'입장하기';
- $('icount').textContent=s.inf?'도전 중':'강제 환생';
+ $('ilabel').textContent=s.inf?tr('나가기',"Leave"):ientering?tr('한 번 더 누르기',"Press again to confirm"):tr('입장하기',"Enter");
+ $('icount').textContent=s.inf?tr('도전 중',"In progress"):tr('강제 환생',"Forced rebirth");
  $('ienter').disabled=!s.inf&&(!!s.world||!!s.timeRun||!!s.sand);
  $('wtab-minus').setAttribute('aria-pressed',wtab==='minus');$('wtab-time').setAttribute('aria-pressed',wtab==='time');
  $('minus-pane').hidden=wtab!=='minus';$('time-pane').hidden=wtab!=='time';
- $('timeleft').textContent=s.timeRun?`남은 시간 ${(Math.max(0,s.timeRun.end-Date.now())/1000).toFixed(1)}초`:'';
- $('tmil').textContent=`${s.tw.a?'✅':'🔒'} 힘 1e1000: 환생 시 힘 100개를 가지고 시작\n${s.tw.c?'✅':'🔒'} 힘 1e1300: 낙수효과 소프트캡 완화 (^0.25 → ^0.27, 디버프 6에서는 적용 안 됨)`+`\n${s.tw.d?'✅':'🔒'} 힘 1e1500: 인피니티 월드 해금`+`\n${s.tw.f?'✅':'🔒'} 힘 1e2420: 타임 스톤 획득`;
- $('tlabel').textContent=s.timeRun?'도전 중':tentering?'한 번 더 누르기':'입장하기';
- $('tcount').textContent='제한 시간 5초';
+ $('timeleft').textContent=s.timeRun?(lang==='en'?`${(Math.max(0,s.timeRun.end-Date.now())/1000).toFixed(1)}s remaining`:`남은 시간 ${(Math.max(0,s.timeRun.end-Date.now())/1000).toFixed(1)}초`):'';
+ $('tmil').textContent=(lang==='en'?`${s.tw.a?'✅':'🔒'} 1e1000 power: Start rebirth with 100 power\n${s.tw.c?'✅':'🔒'} 1e1300 power: Weaker Trickle-Down soft cap (^0.25 → ^0.27; does not apply to debuff 6)`:`${s.tw.a?'✅':'🔒'} 힘 1e1000: 환생 시 힘 100개를 가지고 시작\n${s.tw.c?'✅':'🔒'} 힘 1e1300: 낙수효과 소프트캡 완화 (^0.25 → ^0.27, 디버프 6에서는 적용 안 됨)`)+(lang==='en'?`\n${s.tw.d?'✅':'🔒'} 1e1500 power: Infinity World`:`\n${s.tw.d?'✅':'🔒'} 힘 1e1500: 인피니티 월드 해금`)+(lang==='en'?`\n${s.tw.f?'✅':'🔒'} 1e2420 power: Time Stone`:`\n${s.tw.f?'✅':'🔒'} 힘 1e2420: 타임 스톤 획득`);
+ $('tlabel').textContent=s.timeRun?tr('도전 중',"In progress"):tentering?tr('한 번 더 누르기',"Press again to confirm"):tr('입장하기',"Enter");
+ $('tcount').textContent=tr('제한 시간 5초',"5-second limit");
  $('tenter').disabled=!!s.timeRun||!!s.world||s.inf||!!s.sand;
  $('minion').hidden=!s.perk.minion;
- $('minionstate').textContent=s.minionOn?'켜짐':'꺼짐';
+ $('minionstate').textContent=s.minionOn?tr('켜짐',"On"):tr('꺼짐',"Off");
  if(s.power.gte(10))s.unlocked=true;
  if(s.power.gte(100000))s.autoOpen=true;
  if(s.power.gte(1e7))s.rebOpen=true;
@@ -583,52 +634,52 @@ function render(){
  if(tab==='set')renderStats();
  document.querySelector('[data-tab="shd"]').hidden=!s.shaderOpen;
  $('shd-tab').hidden=tab!=='shd';
- $('m4').textContent=`${s.shaderOpen?'✅':'🔒'} 힘 1.7e308: 샤더 해금`;
- $('pullcost').textContent=s.making.basic?left('basic'):pulling?'한 번 더 누르기':s.shards.lt(SHREQ)?'샤드 1e165 필요':perk('keep')?'샤드 소모 없음':'샤드 전부 사용';
+ $('m4').textContent=(lang==='en'?`${s.shaderOpen?'✅':'🔒'} 1.7e308 power: Sharders`:`${s.shaderOpen?'✅':'🔒'} 힘 1.7e308: 샤더 해금`);
+ $('pullcost').textContent=s.making.basic?left('basic'):pulling?tr('한 번 더 누르기',"Press again to confirm"):s.shards.lt(SHREQ)?tr('샤드 1e165 필요',"Requires 1e165 shards"):perk('keep')?tr('샤드 소모 없음',"No shards spent"):tr('샤드 전부 사용',"Spend all shards");
  $('pull').disabled=!!s.making.basic||s.shards.lt(SHREQ);
- $('saccost').textContent=s.making.special?left('special'):sacking?'한 번 더 누르기':`${basicOwned()}/4`;
+ $('saccost').textContent=s.making.special?left('special'):sacking?tr('한 번 더 누르기',"Press again to confirm"):`${basicOwned()}/4`;
  $('sac').disabled=!!s.making.special||basicOwned()<4;
- $('shcount').textContent=`기본 샤더 4종 · 보유 ${basicOwned()}`;
- $('spcount').textContent=`특수 샤더 4종 · 보유 ${owned()-basicOwned()}`;
+ $('shcount').textContent=(lang==='en'?`Basic sharders · ${basicOwned()}/4 owned`:`기본 샤더 4종 · 보유 ${basicOwned()}`);
+ $('spcount').textContent=(lang==='en'?`Special sharders · ${owned()-basicOwned()}/4 owned`:`특수 샤더 4종 · 보유 ${owned()-basicOwned()}`);
  for(const k in NAMES){
   const d=$('sh-'+k),has1=!!s.shader[k];
   d.querySelector('span b').textContent=has1?NAMES[k]:'???';
-  d.querySelector('small').textContent=has1?`${sh(k)?shText[k]():'디버프로 비활성'} (샤드값 ${fmt(s.shader[k])})`:'???';
+  d.querySelector('small').textContent=has1?(lang==='en'?`${sh(k)?shText[k]():'Disabled by a debuff'} (shard value ${fmt(s.shader[k])})`:`${sh(k)?shText[k]():'디버프로 비활성'} (샤드값 ${fmt(s.shader[k])})`):'???';
  }
  document.querySelector('[data-tab="reb"]').hidden=!s.rebOpen;
  $('main-tab').hidden=tab!=='main';$('auto-tab').hidden=tab!=='auto';$('reb-tab').hidden=tab!=='reb';
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
- $('m1').textContent=`${s.unlocked?'✅':'🔒'} 힘 10: 업그레이드 해금`;
- $('m2').textContent=`${s.autoOpen?'✅':'🔒'} 힘 100,000: 자동화 해금`;
- $('m3').textContent=`${s.rebOpen?'✅':'🔒'} 힘 1e7: 환생 해금`;
+ $('m1').textContent=(lang==='en'?`${s.unlocked?'✅':'🔒'} 10 power: Upgrades`:`${s.unlocked?'✅':'🔒'} 힘 10: 업그레이드 해금`);
+ $('m2').textContent=(lang==='en'?`${s.autoOpen?'✅':'🔒'} 100,000 power: Automation`:`${s.autoOpen?'✅':'🔒'} 힘 100,000: 자동화 해금`);
+ $('m3').textContent=(lang==='en'?`${s.rebOpen?'✅':'🔒'} 1e7 power: Rebirth`:`${s.rebOpen?'✅':'🔒'} 힘 1e7: 환생 해금`);
  const gain=shardGain();
- $('shards').textContent=`샤드 ${fmt(s.shards)}개`;
- $('shshards').textContent=`보유 샤드 ${fmt(s.shards)}개`;
- $('gain').textContent=sure?'한 번 더 누르기':`샤드 +${fmt(gain)}`;
+ $('shards').textContent=(lang==='en'?`Shards: ${fmt(s.shards)}`:`샤드 ${fmt(s.shards)}개`);
+ $('shshards').textContent=(lang==='en'?`Shards held: ${fmt(s.shards)}`:`보유 샤드 ${fmt(s.shards)}개`);
+ $('gain').textContent=sure?tr('한 번 더 누르기',"Press again to confirm"):(lang==='en'?`Shards +${fmt(gain)}`:`샤드 +${fmt(gain)}`);
  $('rebirth').disabled=!gain.gt(0);
  for(const k in PERKS){
   const p=PERKS[k],b=$('perk-'+k);
   b.hidden=!!p.late&&!s.perk2Open;
-  b.lastChild.textContent=s.perk[k]?'구매 완료':`샤드 ${fmt(p.shard)}`+(p.power?' + 힘 1e7':'');
+  b.lastChild.textContent=s.perk[k]?tr('구매 완료',"Purchased"):(lang==='en'?`${fmt(p.shard)} shards`:`샤드 ${fmt(p.shard)}`)+(p.power?tr(' + 힘 1e7'," + 1e7 power"):'');
   b.disabled=s.perk[k]||!canPerk(k);
  }
- $('perk-trickle').querySelector('span b').textContent=PERKS.trickle.name+(perk('trickle')&&s.shards.gt(TSOFT)?' (소프트캡)':'');
+ $('perk-trickle').querySelector('span b').textContent=PERKS.trickle.name+(perk('trickle')&&s.shards.gt(TSOFT)?tr(' (소프트캡)'," (soft-capped)"):'');
  for(const k in UPS){
   const a=$('auto-'+k),own=s.own[k];
-  a.querySelector('span b').textContent=`${UPS[k].name} 자동화`;
-  a.querySelector('small').textContent=own?'눌러서 켜고 끄기':'살 수 있으면 자동으로 업그레이드';
-  a.lastChild.textContent=own?(s.on[k]?'켜짐':'꺼짐'):`힘 ${fmt(AUTO[k])}`;
+  a.querySelector('span b').textContent=(lang==='en'?`Automate ${UPS[k].name}`:`${UPS[k].name} 자동화`);
+  a.querySelector('small').textContent=own?tr('눌러서 켜고 끄기',"Click to toggle"):tr('살 수 있으면 자동으로 업그레이드',"Automatically buys affordable upgrades.");
+  a.lastChild.textContent=own?(s.on[k]?tr('켜짐',"On"):tr('꺼짐',"Off")):(lang==='en'?`${fmt(AUTO[k])} power`:`힘 ${fmt(AUTO[k])}`);
   a.disabled=!own&&!has(AUTO[k]);
   const b=$(k);
-  b.querySelector('span b').textContent=`${UPS[k].name} Lv.${fmt(s.lv[k])}`+(s.lv[k].mul(friday()).gt(SOFT)?' (소프트캡)':'');
+  b.querySelector('span b').textContent=`${UPS[k].name} Lv.${fmt(s.lv[k])}`+(s.lv[k].mul(friday()).gt(SOFT)?tr(' (소프트캡)'," (soft-capped)"):'');
   b.querySelector('small').textContent=desc[k]();
-  b.lastChild.textContent=`힘 ${fmt(cost(k))}`;
+  b.lastChild.textContent=(lang==='en'?`${fmt(cost(k))} power`:`힘 ${fmt(cost(k))}`);
   b.disabled=blocked(k)||!has(cost(k));
-  if(blocked(k))b.lastChild.textContent='디버프';
+  if(blocked(k))b.lastChild.textContent=tr('디버프',"Blocked");
  }
  achRender();
  $('power').textContent=fmt(s.power);
- $('stat').textContent=`클릭당 ${fmt(click())} · 초당 ${fmt(auto())}`;
+ $('stat').textContent=(lang==='en'?`${fmt(click())} per click · ${fmt(auto())} per second`:`클릭당 ${fmt(click())} · 초당 ${fmt(auto())}`);
  $('shop').hidden=!s.unlocked;
 }
 function save(){
@@ -636,7 +687,7 @@ function save(){
  try{localStorage.setItem(KEY,JSON.stringify(s));$('saveerror').hidden=true}
  catch(e){
   if($('saveerror').hidden)console.warn('자동 저장에 실패했어요.',e);
-  $('saveerror').textContent='자동 저장에 실패했어요. 설정에서 세이브 텍스트를 복사해 보관하세요.';
+  $('saveerror').textContent=tr('자동 저장에 실패했어요. 설정에서 세이브 텍스트를 복사해 보관하세요.',"Autosave failed. Export your save text from Settings to keep a backup.");
   $('saveerror').hidden=false;
  }
 }
@@ -697,12 +748,12 @@ function resume(){
    const power=s.power.sub(beforePower),shards=s.shards.sub(shardsBeforeReward);
    if(completed.size||spent.gt(0)||(elapsed>=1000&&(power.gt(0)||shards.gt(0)))){
     const gains=[];
-    if(power.gt(0))gains.push(`힘 +${fmt(power)}`);
-    if(shards.gt(0))gains.push(`샤드 +${fmt(shards)}`);
-    if(spent.gt(0))gains.push(`제작에 쓴 샤드 ${fmt(spent)}`);
-    if(completed.size)gains.push(`샤더 제작 완료: ${[...completed].join(', ')}`);
+    if(power.gt(0))gains.push((lang==='en'?`Power +${fmt(power)}`:`힘 +${fmt(power)}`));
+    if(shards.gt(0))gains.push((lang==='en'?`Shards +${fmt(shards)}`:`샤드 +${fmt(shards)}`));
+    if(spent.gt(0))gains.push((lang==='en'?`Shards spent crafting: ${fmt(spent)}`:`제작에 쓴 샤드 ${fmt(spent)}`));
+    if(completed.size)gains.push((lang==='en'?`Sharders crafted: ${[...completed].join(', ')}`:`샤더 제작 완료: ${[...completed].join(', ')}`));
     $('offline').hidden=false;
-    $('offline-result').textContent=`오프라인 ${fmt(dt)}초 · ${gains.join(' · ')}`;
+    $('offline-result').textContent=(lang==='en'?`Offline for ${fmt(dt)}s · ${gains.join(' · ')}`:`오프라인 ${fmt(dt)}초 · ${gains.join(' · ')}`);
    }
   }
  }
@@ -717,11 +768,11 @@ $('offline-close').onclick=()=>{
 $('lift').onclick=()=>{s.stats.clicks++;s.power=s.power.add(click());render()};
 let armed=0;
 $('reset').onclick=()=>{
- if(!armed){$('reset').textContent='한 번 더 누르면 전부 삭제돼요';armed=setTimeout(()=>{armed=0;$('reset').textContent='하드 리셋'},3000);return}
- clearTimeout(armed);armed=0;$('reset').textContent='하드 리셋';s=fresh();sel.clear();$('worldmsg').textContent=$('sandmsg').textContent=$('infmsg').textContent=$('timemsg').textContent=$('pulled').textContent=$('sacmsg').textContent='';last=Date.now();$('offline').hidden=true;save();render();
+ if(!armed){$('reset').textContent=tr('한 번 더 누르면 전부 삭제돼요',"Press again to erase all progress");armed=setTimeout(()=>{armed=0;$('reset').textContent=tr('하드 리셋',"Hard reset")},3000);return}
+ clearTimeout(armed);armed=0;$('reset').textContent=tr('하드 리셋',"Hard reset");s=fresh();sel.clear();$('worldmsg').textContent=$('sandmsg').textContent=$('infmsg').textContent=$('timemsg').textContent=$('pulled').textContent=$('sacmsg').textContent='';last=Date.now();$('offline').hidden=true;save();render();
 };
 let last=Date.now();
-setInterval(()=>{const n=Date.now();const dt=(n-last)/1000;s.time+=dt;s.power=s.power.add(auto().mul(dt));if(s.sand){s.sand=s.sand.add(s.power.mul(0.3*dt));if(s.sand.gt(s.power))leaveSand('모래가 힘보다 많아져서 월드에서 나왔어요')}if(sh('last'))s.shards=s.shards.add(shardGain().mul(lastPct()/100*dt));last=n;render();autoCraft();autoBuy();render()},100);
+setInterval(()=>{const n=Date.now();const dt=(n-last)/1000;s.time+=dt;s.power=s.power.add(auto().mul(dt));if(s.sand){s.sand=s.sand.add(s.power.mul(0.3*dt));if(s.sand.gt(s.power))leaveSand(tr('모래가 힘보다 많아져서 월드에서 나왔어요',"Sand exceeded power, so you were forced out of Sand World."))}if(sh('last'))s.shards=s.shards.add(shardGain().mul(lastPct()/100*dt));last=n;render();autoCraft();autoBuy();render()},100);
 setInterval(save,2000);
 addEventListener('pagehide',save);
 addEventListener('pageshow',e=>{if(e.persisted)resume()});
