@@ -37,6 +37,15 @@ h2{font-size:16px;margin:28px 0 4px}
 .toast{max-width:90vw;padding:12px 18px;border-left:8px solid var(--red);border-radius:6px;background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:pop .3s ease-out}
 @keyframes pop{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}}
+#offline{position:fixed;z-index:11;inset:auto 12px calc(12px + env(safe-area-inset-bottom,0px));max-width:388px;margin-inline:auto;padding:14px 14px 14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 12px;border:2px solid var(--iron);border-radius:8px;background:var(--card);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#offline-title{margin:0;align-self:center;word-break:keep-all}
+#offline-result{grid-column:1/-1;margin:0;overflow-wrap:anywhere;font-size:14px;font-variant-numeric:tabular-nums}
+#offline-close{padding:9px 12px;min-height:44px;border:1px solid var(--iron);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:700}
+#game-stats{margin:8px 0 0;padding:4px 14px;background:var(--card);border-radius:6px;text-align:left;font-size:14px;word-break:keep-all}
+#game-stats div{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;padding:8px 0;align-items:baseline}
+#game-stats div+div{border-top:1px solid var(--bg)}
+#game-stats dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#game-stats-note{margin-top:8px;font-size:13px;text-align:left}
 #tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:20px}
 #wtabs{display:flex;gap:4px;margin-top:16px}
 #tabs button,#wtabs button{flex:1 0 22%;padding:10px;border:0;border-bottom:4px solid transparent;background:none;color:var(--sub);font-weight:700}
@@ -50,7 +59,6 @@ h2{font-size:16px;margin:28px 0 4px}
 <p>가진 힘</p>
 <h1 id="power">0</h1>
 <p id="stat"></p>
-<p id="offline" role="status" hidden></p>
 <p id="saveerror" role="status" hidden></p>
 <div id="main-tab">
 <button id="lift">힘 얻기</button>
@@ -127,6 +135,16 @@ h2{font-size:16px;margin:28px 0 4px}
 <button class="up" id="spauto" hidden><b>특수 샤더 자동화</b><b id="spstate"></b></button>
 <section id="ach-tab" hidden><h2 id="achcount"></h2><div id="achs"></div></section>
 <section id="set-tab" hidden>
+<h2>통계</h2>
+<dl id="game-stats">
+<div><dt>누적 진행 시간</dt><dd id="stat-time"></dd></div>
+<div><dt>오프라인 진행 시간</dt><dd id="stat-offline"></dd></div>
+<div><dt>힘 얻기 횟수</dt><dd id="stat-clicks"></dd></div>
+<div><dt>직접 환생 횟수</dt><dd id="stat-rebirths"></dd></div>
+<div><dt>최고 보유 힘</dt><dd id="stat-peak-power"></dd></div>
+<div><dt>최고 보유 샤드</dt><dd id="stat-peak-shards"></dd></div>
+</dl>
+<p id="game-stats-note">기존 세이브에서 새 통계는 업데이트 후부터 기록해요. 최고 보유량에는 불러온 보유량도 포함돼요.</p>
 <h2>오프라인 진행</h2>
 <p>월드 도전 중이 아니라면 마지막 저장 시점의 자동 생산량으로 힘과 최후의 환생 샤드를 시간 제한 없이 얻어요. 켜 둔 샤더 자동화는 저장 당시의 샤드로 제작을 이어가고, 오프라인에 모은 샤드는 복귀할 때 받아요. 기본 업그레이드 자동 구매는 접속 중에만 진행돼요.</p>
 <h2>세이브파일</h2>
@@ -138,6 +156,11 @@ h2{font-size:16px;margin:28px 0 4px}
 </section>
 
 </main>
+<aside id="offline" aria-labelledby="offline-title" hidden>
+<h2 id="offline-title">오프라인 진행 결과</h2>
+<button id="offline-close" type="button">닫기</button>
+<p id="offline-result" role="status"></p>
+</aside>
 <script src="https://cdn.jsdelivr.net/npm/break_infinity.js@2.2.0/dist/break_infinity.min.js"></script>
 <script>
 const KEY='power-clicker-v1';
@@ -153,7 +176,8 @@ const D=v=>new Decimal(v);
 const startPower=()=>s.tw&&s.tw.a?D(100):D(0);
 const MAX=Decimal.fromMantissaExponent(1,1e15);
 const cap=v=>Number.isNaN(v.mantissa)||Number.isNaN(v.exponent)?D(0):v.gte(MAX)?MAX:v;
-const fresh=()=>({power:D(0),unlocked:false,autoOpen:false,rebOpen:false,shards:D(0),perk:{},shaderOpen:false,inf:false,infSaved:null,iw:{},sand:null,shader:{},making:{},time:0,perk2Open:false,worldOpen:false,world:null,best:0,tw:{},timeRun:null,minionOn:true,spAuto:true,ach:{},lv:{btn:D(0),gym:D(0),acc:D(0)},own:{},on:{}});
+const freshStats=()=>({clicks:0,rebirths:0,offline:0,peakPower:D(0),peakShards:D(0)});
+const fresh=()=>({power:D(0),unlocked:false,autoOpen:false,rebOpen:false,shards:D(0),perk:{},shaderOpen:false,inf:false,infSaved:null,iw:{},sand:null,shader:{},making:{},time:0,perk2Open:false,worldOpen:false,world:null,best:0,tw:{},timeRun:null,minionOn:true,spAuto:true,ach:{},lv:{btn:D(0),gym:D(0),acc:D(0)},own:{},on:{},stats:freshStats()});
 const PERKS={
  gym:{name:'효율적 운동',text:'운동 레벨당 초당 힘 +10',shard:1,power:0},
  brain:{name:'브레인 가속',text:'가속 가격 상승폭 100 → 50',shard:1,power:1e7},
@@ -179,6 +203,14 @@ function hydrate(d){
  // 예전 저장(숫자)도 그대로 불러옴. null은 넘쳤던 값
  const load=v=>cap(D(v===null?'1e300':v));
  const n={...fresh(),...d,power:load(d.power),shards:load(d.shards),lv:{btn:load(d.lv.btn),gym:load(d.lv.gym),acc:load(d.lv.acc)}};
+ n.stats=freshStats();
+ for(const k of ['clicks','rebirths','offline']){
+  const v=d.stats?.[k]??0;
+  if(!(k==='offline'?Number.isFinite(v):Number.isSafeInteger(v))||v<0)throw new TypeError('통계 값이 올바르지 않아요: '+k);
+  n.stats[k]=v;
+ }
+ n.stats.peakPower=load(d.stats?.peakPower??0).max(n.power);
+ n.stats.peakShards=load(d.stats?.peakShards??0).max(n.shards);
  for(const k in n.shader)n.shader[k]=D(n.shader[k]);
  for(const k in n.making)n.making[k].x=D(n.making[k].x);
  if(n.infSaved)for(const k in n.infSaved)n.infSaved[k]=D(n.infSaved[k]);
@@ -303,7 +335,24 @@ function achRender(){
  $('sacdesc').textContent=s.best>=2?'기본 샤더 4종이 있으면 소모하지 않고 특수 샤더를 만들어요':'기본 샤더 4종을 모두 소모해 특수 샤더 하나를 얻어요';
 }
 const canPerk=k=>s.shards.gte(PERKS[k].shard)&&has(PERKS[k].power);
-function clean(){s.power=cap(s.power);s.shards=cap(s.shards);for(const k in s.lv)s.lv[k]=cap(s.lv[k])}
+function clean(){
+ s.power=cap(s.power);s.shards=cap(s.shards);for(const k in s.lv)s.lv[k]=cap(s.lv[k]);
+ s.stats.peakPower=s.stats.peakPower.max(s.power);
+ s.stats.peakShards=s.stats.peakShards.max(s.shards);
+}
+function statsDuration(value){
+ const t=Math.floor(value),h=Math.floor(t/3600),m=Math.floor(t/60)%60;
+ return `${h?h.toLocaleString('ko-KR')+'시간 ':''}${m||h?m+'분 ':''}${t%60}초`;
+}
+function renderStats(){
+ const {clicks,rebirths,offline,peakPower,peakShards}=s.stats;
+ $('stat-time').textContent=statsDuration(s.time);
+ $('stat-offline').textContent=statsDuration(offline);
+ $('stat-clicks').textContent=clicks.toLocaleString('ko-KR')+'회';
+ $('stat-rebirths').textContent=rebirths.toLocaleString('ko-KR')+'회';
+ $('stat-peak-power').textContent=fmt(peakPower);
+ $('stat-peak-shards').textContent=fmt(peakShards);
+}
 const slope=k=>k==='acc'&&perk('brain')?50:UPS[k].base;
 // x = 이번에 살 레벨
 const cost=k=>s.lv[k].mul(slope(k)).add(UPS[k].first);
@@ -340,6 +389,7 @@ $('rebirth').onclick=()=>{
  if(!shardGain().gt(0))return;
  if(!sure){sure=setTimeout(()=>{sure=0;render()},3000);render();return}
  clearTimeout(sure);sure=0;
+ s.stats.rebirths++;
  s.shards=s.shards.add(shardGain());s.power=startPower();s.lv=fresh().lv;last=Date.now();render();save();
 };
 for(const k in NAMES){
@@ -530,6 +580,7 @@ function render(){
  if((tab==='auto'&&!s.autoOpen)||(tab==='reb'&&!s.rebOpen)||(tab==='shd'&&!s.shaderOpen))tab='main';
  document.querySelector('[data-tab="auto"]').hidden=!s.autoOpen;
  $('set-tab').hidden=tab!=='set';
+ if(tab==='set')renderStats();
  document.querySelector('[data-tab="shd"]').hidden=!s.shaderOpen;
  $('shd-tab').hidden=tab!=='shd';
  $('m4').textContent=`${s.shaderOpen?'✅':'🔒'} 힘 1.7e308: 샤더 해금`;
@@ -641,6 +692,7 @@ function resume(){
    s.power=s.power.add(powerRate.mul(dt));
    s.shards=s.shards.add(shardRate.mul(dt));
    s.time+=dt;
+   s.stats.offline+=dt;
    clean();
    const power=s.power.sub(beforePower),shards=s.shards.sub(shardsBeforeReward);
    if(completed.size||spent.gt(0)||(elapsed>=1000&&(power.gt(0)||shards.gt(0)))){
@@ -649,15 +701,20 @@ function resume(){
     if(shards.gt(0))gains.push(`샤드 +${fmt(shards)}`);
     if(spent.gt(0))gains.push(`제작에 쓴 샤드 ${fmt(spent)}`);
     if(completed.size)gains.push(`샤더 제작 완료: ${[...completed].join(', ')}`);
-    $('offline').textContent=`오프라인 ${fmt(dt)}초 · ${gains.join(' · ')}`;
     $('offline').hidden=false;
+    $('offline-result').textContent=`오프라인 ${fmt(dt)}초 · ${gains.join(' · ')}`;
    }
   }
  }
  render();
  save();
 }
-$('lift').onclick=()=>{s.power=s.power.add(click());render()};
+$('offline-close').onclick=()=>{
+ $('offline').hidden=true;
+ if(tab==='main')$('lift').focus();
+ else document.querySelector('#tabs button[aria-pressed="true"]').focus();
+};
+$('lift').onclick=()=>{s.stats.clicks++;s.power=s.power.add(click());render()};
 let armed=0;
 $('reset').onclick=()=>{
  if(!armed){$('reset').textContent='한 번 더 누르면 전부 삭제돼요';armed=setTimeout(()=>{armed=0;$('reset').textContent='하드 리셋'},3000);return}
