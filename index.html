@@ -253,11 +253,11 @@ const DEBUFFS=[tr('버튼 강화 구매 불가',"Cannot buy Click Upgrades"),tr(
 // 밤하늘 월드 별가게: 가격 = 레벨×step + base
 const STARSHOP={
  tele:{name:tr('망원경',"Telescope"),max:30,base:20,step:20,text:l=>l?(lang==='en'?`Auto-clicks a star every ${31-l}s`:`${31-l}초마다 별 자동 클릭`):tr('별을 30초마다 자동 클릭 (레벨당 1초 감소)',"Auto-clicks a star every 30s (−1s per level)")},
- eq:{name:tr('적도의',"Equatorial Mount"),max:999,base:20,step:30,text:()=>(lang==='en'?`Each star skips ${fmtSec(starSkip())}s`:`별 클릭당 ${fmtSec(starSkip())}초 경과`)},
+ eq:{name:tr('적도의',"Equatorial Mount"),max:100,base:20,step:30,text:()=>(lang==='en'?`Each star skips ${fmtSec(starSkip())}s`:`별 클릭당 ${fmtSec(starSkip())}초 경과`)},
  map:{name:tr('천체 지도',"Star Chart"),max:Infinity,base:50,step:50,text:()=>(lang==='en'?`Stars appear every ${fmtSec(1/starRate())}–${fmtSec(5/starRate())}s`:`별이 ${fmtSec(1/starRate())}~${fmtSec(5/starRate())}초마다 뜸`)}
 };
-const fmtSec=v=>+v.toFixed(3);
-const starSkip=()=>Math.min(1,0.001*(1+s.night.lv.eq));
+const fmtSec=v=>v>0&&v<0.001?v.toExponential(0):+v.toFixed(3);
+const starSkip=()=>Math.min(1,Number('1e'+(s.night.lv.eq-100)));
 const starRate=()=>1+0.1*s.night.lv.map;
 const teleEvery=()=>s.night.lv.tele?Math.max(1,31-s.night.lv.tele):0;
 const starCost=k=>s.night.lv[k]*STARSHOP[k].step+STARSHOP[k].base;
@@ -547,10 +547,16 @@ function leaveSand(t){s.sand=null;$('sandmsg').textContent=t;render();save()}
 const nightOpen=()=>s.best>=6;
 let nextStar=0,nextTele=0;
 const starGap=()=>(1+Math.random()*4)*1000/starRate();
+// 1e-100초 같은 미세 시간은 ms 타임스탬프에 더해도 사라지므로, 1ms 이상 쌓였을 때만 제작 타이머에 반영
+let craftCarry=0;
 function skipTime(t){
  step(t);
  s.time-=t;
- for(const [c,m] of Object.entries(s.making))if(m.pausedAt==null)m.at=startedAt(m,c)-t*1000;
+ craftCarry+=t*1000;
+ const ms=Math.floor(craftCarry);
+ if(!ms)return;
+ craftCarry-=ms;
+ for(const [c,m] of Object.entries(s.making))if(m.pausedAt==null)m.at=startedAt(m,c)-ms;
 }
 function catchStar(i){
  if(!s.night.sky[i])return;
